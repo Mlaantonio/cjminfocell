@@ -371,7 +371,33 @@ section h2 {
   border-radius: 8px;
   overflow: hidden;
   /* Sombra levemente mais clara (branca/cinza) para destacar no fundo preto */
-  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1); 
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+  transition: box-shadow 0.7s ease;
+}
+
+/* Mapa em preto e branco (combinando com a paleta) que ganha cor suavemente ao passar o mouse.
+   :focus-within cobre teclado e toque: tocar no mapa dá foco ao iframe e ele fica colorido. */
+.map-container iframe {
+  display: block;
+  filter: grayscale(1) contrast(1.25);
+  transition: filter 0.7s ease;
+}
+
+.map-container:hover iframe,
+.map-container:focus-within iframe {
+  filter: grayscale(0) contrast(1);
+}
+
+.map-container:hover,
+.map-container:focus-within {
+  box-shadow: 0 6px 24px rgba(143, 233, 255, 0.25); /* brilho ciano dos efeitos do topo */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-container,
+  .map-container iframe {
+    transition: none;
+  }
 }
 /* ===== Links e navegação ===== */
 .link-prata {
