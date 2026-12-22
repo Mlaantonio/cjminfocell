@@ -1,5 +1,6 @@
 import HeroFundo from '@/components/HeroFundo';
 import { EMAIL, TELEFONE_EXIBICAO, WHATSAPP } from '@/lib/contato';
+import ContactRobotSection from "@/components/ContactRobotSection"; // ajuste o caminho conforme sua pasta
 
 export default function Home() {
   return (
@@ -45,34 +46,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SEÇÃO CONTATO */}
-      <section id="contato" className="contact-section">
-        <h2>Entre em Contato</h2>
-        <div className="contact-info">
-          <p><strong>Endereço: </strong> R. Caramurus, 200 - Jardim São Francisco, Santa Bárbara d&apos;Oeste - SP</p>
-          <p>
-            <strong>Telefone/WhatsApp: </strong>
-            <a href={`tel:+${WHATSAPP}`} className="link-prata">{TELEFONE_EXIBICAO}</a>
-          </p>
-          <p>
-            <strong>E-mail: </strong>
-            <a href={`mailto:${EMAIL}`} className="link-prata">{EMAIL}</a>
-          </p>
 
-          <div className="map-container">
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4603.457716136726!2d-47.39792322375402!3d-22.76782833292141!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c89d8d1fcea5bd%3A0x1f2bb969620f27c4!2sCJM%20Infocell!5e1!3m2!1spt-BR!2sbr!4v1784072276468!5m2!1spt-BR!2sbr"
-              width="100%"
-              height="450"
-              style={{ border: 0 }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-              title="Mapa de localização CJM Infocell"
-            ></iframe>
-          </div>
-        </div>
-      </section>
+ {/* SEÇÃO CONTATO */}
+  <ContactRobotSection
+    WHATSAPP={WHATSAPP}
+    TELEFONE_EXIBICAO={TELEFONE_EXIBICAO}
+    EMAIL={EMAIL}
+  />
     </>
   );
 }
