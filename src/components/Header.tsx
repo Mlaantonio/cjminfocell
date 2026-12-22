@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import MenuPrincipal from './MenuPrincipal';
 
 export default function Header() {
   return (
@@ -15,13 +16,7 @@ export default function Header() {
           </svg>
         </span>
       </Link>
-      <nav className="nav-links">
-        <Link href="/#home">Home</Link>
-        <Link href="/#servicos">Serviços</Link>
-        <Link href="/#quem-somos">Quem Somos</Link>
-        <Link href="/#contato">Contato</Link>
-        <Link href="/cliente" className="nav-destaque">Área do Cliente</Link>
-      </nav>
+      <MenuPrincipal />
     </header>
   );
 }
