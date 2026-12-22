@@ -8,6 +8,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--altura-menu); /* âncoras não ficam escondidas atrás do menu fixo */
 }
 
 body {
@@ -29,7 +30,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 5%;
+  height: var(--altura-menu);
+  padding: 0 5%; /* sem espaço em cima e embaixo: a logo ocupa toda a altura */
   background-color: var(--primary-blue);
   position: fixed;
   width: 100%;
@@ -39,7 +41,8 @@ body {
 }
 
 .logo {
-  height: 80px;
+  display: block;
+  height: var(--altura-menu);
   width: auto;
 }
 
@@ -53,6 +56,116 @@ body {
 
 .nav-links a:hover {
   color: var(--accent-silver);
+}
+
+/* ===== Menu hambúrguer (src/components/MenuPrincipal.tsx) ===== */
+:root {
+  --altura-menu: 112px; /* altura da barra do menu = altura da logo */
+}
+
+.btn-hamburguer {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --altura-menu: 76px;
+  }
+
+  .navbar {
+    padding: 0 1rem;
+  }
+
+  .btn-hamburguer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    width: 46px;
+    height: 46px;
+    padding: 0 10px;
+    background: transparent;
+    border: 1px solid rgba(192, 192, 192, 0.5);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .btn-hamburguer span {
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--text-light);
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+
+  /* Vira um "X" quando aberto */
+  .btn-hamburguer.aberto span:nth-child(1) {
+    transform: translateY(9px) rotate(45deg);
+  }
+
+  .btn-hamburguer.aberto span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .btn-hamburguer.aberto span:nth-child(3) {
+    transform: translateY(-9px) rotate(-45deg);
+  }
+
+  .nav-links {
+    position: fixed;
+    top: var(--altura-menu);
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 1rem 1.25rem;
+    background: var(--primary-blue);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+    border-top: 1px solid rgba(192, 192, 192, 0.15);
+    transform: translateY(-8px);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s;
+    z-index: 1001;
+  }
+
+  .nav-links.aberto {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .nav-links a {
+    margin-left: 0;
+    padding: 14px 0.5rem;
+    font-size: 1.1rem;
+    border-bottom: 1px solid rgba(192, 192, 192, 0.12);
+  }
+
+  .nav-links .nav-destaque {
+    margin-top: 1rem;
+    text-align: center;
+    border: 1px solid var(--accent-silver);
+    border-radius: 6px;
+  }
+
+  .menu-fundo {
+    position: fixed;
+    inset: var(--altura-menu) 0 0 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+  }
+
+  body.menu-aberto {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-hamburguer span,
+  .nav-links {
+    transition: none;
+  }
 }
 
 /* Seções Padrão */
@@ -218,25 +331,8 @@ section h2 {
 
 /* Responsividade para Celulares */
 @media (max-width: 768px) {
-  .navbar {
-    flex-direction: column;
-    padding: 1rem;
-  }
-  
-  .nav-links {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 15px;
-  }
-
-  .nav-links a {
-    margin-left: 0;
-  }
-
   .hero-section {
-    padding-top: 230px; /* o menu fica mais alto no celular */
+    padding-top: calc(var(--altura-menu) + 4vh);
   }
 
   .hero-content h1 {
@@ -710,7 +806,7 @@ section h2 {
 @media (max-width: 768px) {
   .pagina-form,
   .area-cliente {
-    padding-top: 230px;
+    padding-top: calc(var(--altura-menu) + 2rem);
   }
 
   .area-cliente {
