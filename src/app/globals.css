@@ -325,8 +325,42 @@ section h2 {
   background-color: #000000;
   color: var(--accent-silver);
   text-align: center;
-  padding: 1.5rem;
+  padding: 1.5rem 5%;
   font-size: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.button-webmail {
+  display: inline-flex;
+  border-radius: 999px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.button-webmail img {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+
+.button-webmail:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12) drop-shadow(0 4px 10px rgba(143, 233, 255, 0.35));
+}
+
+.button-webmail:focus-visible {
+  outline: 2px solid var(--accent-silver);
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .footer {
+    flex-direction: column-reverse; /* no celular: botão em cima, direitos autorais embaixo */
+    justify-content: center;
+  }
 }
 
 /* Responsividade para Celulares */
