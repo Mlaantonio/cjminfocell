@@ -1,3 +1,5 @@
+import ButtonWebmail from './ButtonWebmail';
+
 export default function Footer() {
   return (
     <footer className="footer">
@@ -8,6 +10,7 @@ export default function Footer() {
         </a>
         .
       </p>
+      <ButtonWebmail />
     </footer>
   );
 }
