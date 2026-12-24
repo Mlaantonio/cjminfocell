@@ -403,10 +403,10 @@ section h2 {
 
 /* Grid do Robô + Painel de Controle */
 .robot-console-grid {
-  display: grid;
-  grid-template-columns: 270px 1fr;
-  gap: 28px;
-  align-items: center;
+  position: relative; /* referência do SVG do braço (src/components/BracoRobotico.tsx) */
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
   background: linear-gradient(145deg, #272727, #1b1b1b);
   border: 1px solid #3a3a3a;
   border-radius: 18px;
@@ -415,25 +415,94 @@ section h2 {
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 
-.robot-stage {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+/* Área livre onde o braço trabalha, acima dos botões */
+.braco-area {
+  position: relative;
+  height: 250px;
+  margin-bottom: -18px; /* o braço desce até os botões */
 }
 
-.robot-svg {
-  width: 100%;
-  max-width: 260px;
-  height: auto;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+.braco-area .sound-toggle-btn {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  z-index: 3;
+}
+
+.braco-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none; /* não atrapalha cliques nos botões */
+  z-index: 2;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
+}
+
+.braco-trilho {
+  fill: #141a22;
+  stroke: #3a4450;
+  stroke-width: 1.5;
+}
+
+.braco-cabo {
+  fill: none;
+  stroke: #1c242d;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Cada junta gira com um pequeno atraso em relação à anterior, como um braço real */
+.braco-junta {
+  transition: transform 0.6s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.braco-j2 {
+  transition-delay: 0.05s;
+}
+
+.braco-j3 {
+  transition-delay: 0.1s;
+}
+
+.braco-ponta {
+  filter: drop-shadow(0 0 4px var(--cor));
+}
+
+/* Em espera: o braço "respira" levemente em torno do ombro */
+.braco-ocioso {
+  animation: braco-respirar 3.2s ease-in-out infinite;
+}
+
+@keyframes braco-respirar {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-3deg); }
+}
+
+/* O feixe acende quando o braço termina de chegar ao botão */
+.braco-feixe {
+  opacity: 0;
+  animation: braco-feixe-acender 0.25s ease-out 0.55s forwards, beamFlicker 2.2s ease-in-out 0.8s infinite;
+}
+
+@keyframes braco-feixe-acender {
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .braco-junta,
+  .braco-ocioso {
+    transition: none;
+    animation: none;
+  }
+
+  .braco-feixe {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 .led-pulse {
   animation: pulseGlow 1.6s infinite ease-in-out;
-}
-
-.holo-beam {
-  animation: beamFlicker 2.2s infinite ease-in-out;
 }
 
 /* Botões Táteis */
@@ -447,7 +516,8 @@ section h2 {
 .robot-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  justify-content: center;
+  gap: 18px;
 }
 
 .tech-btn {
@@ -578,22 +648,44 @@ section h2 {
 
 @keyframes beamFlicker {
   0%, 100% {
-    opacity: 0.14;
+    opacity: 1;
   }
   50% {
-    opacity: 0.22;
+    opacity: 0.65;
   }
 }
 
 /* Responsividade Mobile */
 @media (max-width: 720px) {
   .robot-console-grid {
-    grid-template-columns: 1fr;
     padding: 20px;
   }
 
+  .braco-area {
+    height: 180px;
+  }
+
+  .braco-area .sound-toggle-btn {
+    top: 30px;
+    right: auto;
+    left: 0; /* à direita ficaria sob o cotovelo do braço em descanso */
+  }
+
+  /* Os três botões numa só linha: o braço aponta cada um por cima sem passar sobre outro botão */
   .robot-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  .tech-btn {
+    flex-direction: column;
     justify-content: center;
+    gap: 6px;
+    padding: 10px 6px;
+    font-size: 0.82rem;
+    text-align: center;
   }
 
   .robot-panel {
@@ -607,9 +699,7 @@ section h2 {
 
 .robot-buttons-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  justify-content: center;
 }
 
 .sound-toggle-btn {

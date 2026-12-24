@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import BracoRobotico from "./BracoRobotico";
 
 type ChannelKey = "idle" | "whatsapp" | "email" | "endereco";
 
@@ -17,12 +18,11 @@ export default function ContactRobotSection({
   TELEFONE_EXIBICAO,
   EMAIL,
 }: ContactRobotSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
+  const painelRef = useRef<HTMLDivElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const scrambleTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [activeChannel, setActiveChannel] = useState<ChannelKey>("idle");
-  const [eyeOffset, setEyeOffset] = useState({ x: 0, y: 0 });
   const [copied, setCopied] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [displayText, setDisplayText] = useState(
@@ -127,7 +127,6 @@ export default function ContactRobotSection({
   const channelConfig = {
     idle: {
       color: "#00e5ff",
-      armRotate: 0,
       label: "SISTEMA PRONTO",
       value: "Passe o mouse em um canal para decodificar",
       actionText: "",
@@ -135,7 +134,6 @@ export default function ContactRobotSection({
     },
     whatsapp: {
       color: "#22c55e",
-      armRotate: -22,
       label: "CANAL: WHATSAPP / TEL",
       value: TELEFONE_EXIBICAO,
       actionText: "Abrir WhatsApp",
@@ -143,7 +141,6 @@ export default function ContactRobotSection({
     },
     email: {
       color: "#38bdf8",
-      armRotate: -4,
       label: "CANAL: E-MAIL DIRETO",
       value: EMAIL,
       actionText: "Enviar E-mail",
@@ -151,7 +148,6 @@ export default function ContactRobotSection({
     },
     endereco: {
       color: "#f59e0b",
-      armRotate: 14,
       label: "CANAL: LOCALIZAÇÃO",
       value:
         "R. Caramurus, 200 - Jardim São Francisco, Santa Bárbara d'Oeste - SP",
@@ -169,18 +165,6 @@ export default function ContactRobotSection({
     triggerScramble(channelConfig[key].value);
   };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!sectionRef.current) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / rect.width - 0.5;
-    const relY = (e.clientY - rect.top) / rect.height - 0.5;
-
-    setEyeOffset({
-      x: Math.max(-7, Math.min(7, relX * 18)),
-      y: Math.max(-5, Math.min(5, relY * 14)),
-    });
-  };
-
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
     playTechSound("copy");
@@ -193,11 +177,8 @@ export default function ContactRobotSection({
   return (
     <section
       id="contato"
-      ref={sectionRef}
       className="contact-section"
-      onMouseMove={handleMouseMove}
       onMouseLeave={() => {
-        setEyeOffset({ x: 0, y: 0 });
         setActiveChannel("idle");
         if (scrambleTimerRef.current) clearInterval(scrambleTimerRef.current);
         setDisplayText(channelConfig.idle.value);
@@ -206,179 +187,28 @@ export default function ContactRobotSection({
       <h2>Entre em Contato</h2>
 
       <div className="contact-info">
-        <div className="robot-console-grid">
-          {/* LADO ESQUERDO: ASSISTENTE ROBÓTICO SVG */}
-          <div
-            className="robot-stage"
-            style={{ ["--accent" as string]: current.color }}
-          >
-            <svg
-              viewBox="0 0 260 230"
-              className="robot-svg"
-              aria-label="Assistente robótico interativo"
+        <div className="robot-console-grid" ref={painelRef}>
+          {/* ÁREA DO BRAÇO ROBÓTICO (montado no trilho do teto, acima dos botões) */}
+          <div className="braco-area">
+            {/* Botão de ligar/desligar som */}
+            <button
+              type="button"
+              className="sound-toggle-btn"
+              onClick={() => setSoundEnabled((prev) => !prev)}
+              title={soundEnabled ? "Silenciar efeitos sonoros" : "Ativar efeitos sonoros"}
+              aria-label={soundEnabled ? "Silenciar efeitos sonoros" : "Ativar efeitos sonoros"}
             >
-              {activeChannel !== "idle" && (
-                <polygon
-                  points="178,108 260,32 260,185"
-                  fill={current.color}
-                  opacity="0.14"
-                  className="holo-beam"
-                />
-              )}
-
-              <rect
-                x="65"
-                y="140"
-                width="90"
-                height="62"
-                rx="14"
-                fill="#2e2e2e"
-                stroke="#525252"
-                strokeWidth="2.5"
-              />
-              <rect
-                x="85"
-                y="158"
-                width="50"
-                height="24"
-                rx="6"
-                fill="#181818"
-                stroke={current.color}
-                strokeWidth="1.5"
-              />
-              <circle
-                cx="99"
-                cy="170"
-                r="4"
-                fill={current.color}
-                className="led-pulse"
-              />
-              <rect
-                x="110"
-                y="168"
-                width="18"
-                height="4"
-                rx="2"
-                fill={current.color}
-                opacity="0.7"
-              />
-
-              <rect x="102" y="122" width="16" height="20" rx="4" fill="#404040" />
-
-              <g
-                style={{
-                  transform: `translate(${eyeOffset.x * 0.45}px, ${eyeOffset.y * 0.35}px)`,
-                  transition: "transform 0.12s ease-out",
-                }}
-              >
-                <line
-                  x1="110"
-                  y1="54"
-                  x2="110"
-                  y2="30"
-                  stroke="#737373"
-                  strokeWidth="3"
-                />
-                <circle
-                  cx="110"
-                  cy="26"
-                  r="6"
-                  fill={current.color}
-                  className="led-pulse"
-                />
-
-                <rect
-                  x="52"
-                  y="54"
-                  width="116"
-                  height="72"
-                  rx="22"
-                  fill="#333333"
-                  stroke="#666666"
-                  strokeWidth="2.5"
-                />
-                <rect
-                  x="68"
-                  y="68"
-                  width="84"
-                  height="44"
-                  rx="12"
-                  fill="#121212"
-                  stroke="#262626"
-                  strokeWidth="2"
-                />
-
-                <g
-                  style={{
-                    transform: `translate(${eyeOffset.x}px, ${eyeOffset.y}px)`,
-                    transition: "transform 0.08s ease-out",
-                  }}
-                >
-                  <rect
-                    x="82"
-                    y="82"
-                    width="18"
-                    height="16"
-                    rx="5"
-                    fill={current.color}
-                  />
-                  <rect
-                    x="120"
-                    y="82"
-                    width="18"
-                    height="16"
-                    rx="5"
-                    fill={current.color}
-                  />
-                  <circle cx="88" cy="87" r="2.2" fill="#ffffff" opacity="0.85" />
-                  <circle cx="126" cy="87" r="2.2" fill="#ffffff" opacity="0.85" />
-                </g>
-              </g>
-
-              <g
-                style={{
-                  transformOrigin: "152px 158px",
-                  transform: `rotate(${current.armRotate}deg)`,
-                  transition: "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
-                }}
-              >
-                <circle
-                  cx="152"
-                  cy="158"
-                  r="10"
-                  fill="#404040"
-                  stroke="#737373"
-                  strokeWidth="2"
-                />
-                <rect
-                  x="152"
-                  y="148"
-                  width="44"
-                  height="14"
-                  rx="7"
-                  fill="#3a3a3a"
-                  stroke="#666666"
-                  strokeWidth="2"
-                />
-                <circle
-                  cx="196"
-                  cy="155"
-                  r="8"
-                  fill="#181818"
-                  stroke={current.color}
-                  strokeWidth="2"
-                />
-                <circle cx="196" cy="155" r="3.5" fill={current.color} />
-              </g>
-            </svg>
+              {soundEnabled ? "🔊" : "🔇"}
+            </button>
           </div>
 
-          {/* LADO DIREITO: BOTÕES TÁTEIS + VISOR HOLOGRÁFICO */}
+          {/* BOTÕES TÁTEIS + VISOR HOLOGRÁFICO */}
           <div className="robot-panel">
             <div className="robot-buttons-row">
               <div className="robot-buttons">
                 <button
                   type="button"
+                  data-canal="whatsapp"
                   className={`tech-btn ${activeChannel === "whatsapp" ? "active" : ""}`}
                   onMouseEnter={() => activateChannel("whatsapp")}
                   onFocus={() => activateChannel("whatsapp")}
@@ -390,6 +220,7 @@ export default function ContactRobotSection({
 
                 <button
                   type="button"
+                  data-canal="email"
                   className={`tech-btn ${activeChannel === "email" ? "active" : ""}`}
                   onMouseEnter={() => activateChannel("email")}
                   onFocus={() => activateChannel("email")}
@@ -401,6 +232,7 @@ export default function ContactRobotSection({
 
                 <button
                   type="button"
+                  data-canal="endereco"
                   className={`tech-btn ${activeChannel === "endereco" ? "active" : ""}`}
                   onMouseEnter={() => activateChannel("endereco")}
                   onFocus={() => activateChannel("endereco")}
@@ -415,16 +247,6 @@ export default function ContactRobotSection({
                 </button>
               </div>
 
-              {/* Botão de ligar/desligar som */}
-              <button
-                type="button"
-                className="sound-toggle-btn"
-                onClick={() => setSoundEnabled((prev) => !prev)}
-                title={soundEnabled ? "Silenciar efeitos sonoros" : "Ativar efeitos sonoros"}
-                aria-label={soundEnabled ? "Silenciar efeitos sonoros" : "Ativar efeitos sonoros"}
-              >
-                {soundEnabled ? "🔊" : "🔇"}
-              </button>
             </div>
 
             {/* VISOR DE HOLOGRAMA */}
@@ -476,6 +298,8 @@ export default function ContactRobotSection({
               )}
             </div>
           </div>
+
+          <BracoRobotico painelRef={painelRef} canal={activeChannel} cor={current.color} />
         </div>
 
         {/* MAPA */}
