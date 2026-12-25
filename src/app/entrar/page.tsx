@@ -23,6 +23,12 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
         {aviso === 'senha-alterada' && (
           <p className="sucesso aviso-login" role="status">Senha alterada com sucesso. Entre com a nova senha.</p>
         )}
+        {aviso === 'sessao-expirada' && (
+          <p className="erro aviso-login" role="status">Sua sessão expirou. Entre novamente.</p>
+        )}
+        {aviso === 'inativo' && (
+          <p className="erro aviso-login" role="status">Este cadastro está inativo. Fale com a loja pelo WhatsApp.</p>
+        )}
         <FormLogin />
 
         <div className="acoes-secundarias">

@@ -1197,6 +1197,7 @@ section h2 {
 
   .area-cliente {
     grid-template-columns: 1fr;
+    align-content: start;
   }
 }
 
@@ -1437,5 +1438,76 @@ section h2 {
 
   .fx-pulso {
     display: none;
+  }
+}
+
+/* ===== Formulário "Meu cadastro" (src/app/cliente/cadastro/) ===== */
+.codigo-cliente {
+  font-size: 0.9rem;
+  color: #555;
+  background: #eef2f5;
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+.form-cadastro {
+  gap: 1.5rem;
+}
+
+.form-cadastro fieldset {
+  border: 1px solid #e0e6eb;
+  border-radius: 8px;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.form-cadastro legend {
+  padding: 0 0.5rem;
+  font-weight: 700;
+  color: var(--primary-blue);
+}
+
+.grade-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.grade-campos .col-2 {
+  grid-column: span 2;
+}
+
+.form-cadastro select {
+  padding: 10px 12px;
+  border: 1px solid #ccd3db;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 400;
+  background: var(--white);
+}
+
+.form-cadastro select:focus {
+  outline: 2px solid var(--secondary-blue);
+  outline-offset: 1px;
+}
+
+.dica {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #777;
+}
+
+.acoes-form {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
+  .grade-campos .col-2 {
+    grid-column: auto;
+  }
+
+  .acoes-form .btn-secondary {
+    width: 100%;
+    text-align: center;
   }
 }
