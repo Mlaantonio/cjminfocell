@@ -1,6 +1,6 @@
 /**
  * Acesso à API do sisCJM (v1). Usar só no servidor: o token nunca vai para o navegador.
- * Rotas públicas: /auth/login, /auth/esqueci-senha, /auth/redefinir-senha.
+ * Rotas públicas: /auth/login, /auth/cadastrar, /auth/esqueci-senha, /auth/redefinir-senha.
  * Rotas autenticadas (Bearer): /cadastro, /gravarcadastro.
  */
 const BASE = (process.env.CJM_API_URL ?? 'https://sistema-cjm.vercel.app/api/v1').replace(/\/$/, '');

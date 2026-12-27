@@ -33,3 +33,12 @@ export function valor(v: unknown): string {
   }
   return String(v);
 }
+
+/** "liberado_em" das respostas 429 da API -> "14:35" (horário de Brasília). */
+export function horarioLiberacao(iso: string | undefined): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? null
+    : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+}

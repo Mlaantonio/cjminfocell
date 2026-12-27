@@ -1511,3 +1511,30 @@ section h2 {
     text-align: center;
   }
 }
+
+/* ===== Novo cadastro (src/app/cadastro/) ===== */
+.cadastro-enviado {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  line-height: 1.5;
+}
+
+.lista-passos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: #444;
+}
+
+.cadastro-enviado .btn-secondary {
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Depois de enviado, o "Já tem acesso? Entrar" do rodapé repetiria o botão Entrar */
+.caixa:has(.cadastro-enviado) > .acoes-secundarias {
+  display: none;
+}

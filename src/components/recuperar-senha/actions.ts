@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { ERRO_CONEXAO, postPublico } from '@/lib/cjmApi';
+import { horarioLiberacao } from '@/lib/formatar';
 import { apagarSessao } from '@/lib/sessao';
 
 export type EstadoRecuperacao = {
@@ -15,14 +16,6 @@ export type EstadoRecuperacao = {
 
 const MAX_TENTATIVAS = 3;
 const CODIGO_INVALIDO = 'Código inválido ou expirado.';
-
-function horario(iso: string | undefined) {
-  if (!iso) return null;
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? null
-    : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
-}
 
 async function solicitarCodigo(estado: EstadoRecuperacao, email: string): Promise<EstadoRecuperacao> {
   if (!email) return { ...estado, erro: 'Informe o e-mail.' };
@@ -38,7 +31,7 @@ async function solicitarCodigo(estado: EstadoRecuperacao, email: string): Promis
     return { etapa: 'codigo', email, mensagem: dados.mensagem, errosCodigo: 0 };
   }
   if (status === 429) {
-    const hora = horario(dados.liberado_em);
+    const hora = horarioLiberacao(dados.liberado_em);
     return {
       ...estado,
       email,
