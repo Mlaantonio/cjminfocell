@@ -1,27 +1,52 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { lerSessao } from '@/lib/sessao';
+import { ERRO_CONEXAO, getAutenticado, sessaoInvalida } from '@/lib/cjmApi';
 import { linkWhatsApp } from '@/lib/contato';
-import TabelaDados from '@/components/TabelaDados';
+import { lerSessao } from '@/lib/sessao';
+import FormCadastro from './FormCadastro';
+import { paraValores, type Cadastro } from './tipos';
 
 export const metadata: Metadata = { title: 'Meu cadastro' };
 
 export default async function MeuCadastroPage() {
   const sessao = await lerSessao();
   if (!sessao) redirect('/entrar');
-  const { codigo, nome, email } = sessao.usuario;
+
+  let resposta;
+  try {
+    resposta = await getAutenticado<Cadastro>('/cadastro', sessao.token);
+  } catch {
+    resposta = null;
+  }
+  // Na renderização não dá para apagar cookies: a rota /sessao-expirada encerra a sessão
+  if (resposta && sessaoInvalida(resposta.status)) {
+    redirect(`/sessao-expirada${resposta.status === 403 ? '?motivo=inativo' : ''}`);
+  }
+
+  const cadastro = resposta?.status === 200 && resposta.dados.email ? (resposta.dados as Cadastro) : null;
+  const erro = !resposta ? ERRO_CONEXAO : (resposta.dados.error ?? 'Não foi possível carregar o cadastro.');
 
   return (
     <>
-      <h1>Meu cadastro</h1>
-      <TabelaDados dados={{ 'Código do cliente': codigo, Nome: nome, 'E-mail': email }} />
-      <p className="nota">
-        Algum dado errado?{' '}
-        <a href={linkWhatsApp('Olá! Preciso atualizar meus dados cadastrais na CJM Infocell.')} target="_blank" rel="noopener noreferrer">
-          Peça a atualização pelo WhatsApp
-        </a>
-        .
-      </p>
+      <div className="cabecalho-pagina">
+        <h1>Meu cadastro</h1>
+        {cadastro && <span className="codigo-cliente">Cliente nº {cadastro.codigo}</span>}
+      </div>
+
+      {cadastro ? (
+        <FormCadastro inicial={paraValores(cadastro)} />
+      ) : (
+        <>
+          <p className="erro" role="alert">{erro}</p>
+          <p className="nota">
+            Se o problema continuar,{' '}
+            <a href={linkWhatsApp('Olá! Não estou conseguindo ver meu cadastro na Área do Cliente.')} target="_blank" rel="noopener noreferrer">
+              fale com a gente pelo WhatsApp
+            </a>
+            .
+          </p>
+        </>
+      )}
     </>
   );
 }

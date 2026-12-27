@@ -24,7 +24,21 @@ export async function gravarSessao(token: string, expiraEm: string | undefined, 
   const expira = expiraEm ? new Date(expiraEm) : new Date(Date.now() + 24 * 60 * 60 * 1000);
   const loja = await cookies();
   loja.set(COOKIE_TOKEN, token, opcoes(expira));
-  loja.set(COOKIE_USUARIO, JSON.stringify(usuario), opcoes(expira));
+  // A validade vai junto para poder atualizar nome/e-mail depois sem esticar a sessão
+  loja.set(COOKIE_USUARIO, JSON.stringify({ ...usuario, expira: expira.toISOString() }), opcoes(expira));
+}
+
+/** Atualiza nome/e-mail guardados (ex.: depois de gravar o cadastro), mantendo a validade da sessão. Só em Server Actions. */
+export async function atualizarUsuario(usuario: Usuario) {
+  const loja = await cookies();
+  let expira = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  try {
+    const atual = JSON.parse(loja.get(COOKIE_USUARIO)?.value ?? '{}') as { expira?: string };
+    if (atual.expira && !Number.isNaN(Date.parse(atual.expira))) expira = new Date(atual.expira);
+  } catch {
+    // cookie antigo ou inválido: usa 24 h (o token continua expirando no horário dele)
+  }
+  loja.set(COOKIE_USUARIO, JSON.stringify({ ...usuario, expira: expira.toISOString() }), opcoes(expira));
 }
 
 export async function lerSessao(): Promise<Sessao | null> {
@@ -33,9 +47,9 @@ export async function lerSessao(): Promise<Sessao | null> {
   const bruto = loja.get(COOKIE_USUARIO)?.value;
   if (!token || !FORMATO_TOKEN.test(token) || !bruto) return null;
   try {
-    const usuario = JSON.parse(bruto) as Usuario;
-    if (!usuario?.email) return null;
-    return { token, usuario };
+    const { codigo, nome, email } = JSON.parse(bruto) as Usuario;
+    if (!email) return null;
+    return { token, usuario: { codigo, nome, email } };
   } catch {
     return null;
   }

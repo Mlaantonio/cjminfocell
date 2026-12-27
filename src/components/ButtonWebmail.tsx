@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 const URL_WEBMAIL = 'https://webmail-seguro.com.br/cjm.servicos.ws/';
 
-/** Botão do webmail da equipe. É um link (não precisa de JavaScript) que abre em nova aba. */
+/** Botão do webmail da equipe. */
 export default function ButtonWebmail() {
   return (
     <a
